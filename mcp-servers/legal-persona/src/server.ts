@@ -266,7 +266,7 @@ export function createLegalPersonaServer(): Server {
 
         case 'legal_draft': {
           const input = LegalDraftInputSchema.parse(args);
-          const result = legalDraft(input);
+          const result = await legalDraft(input);
           return {
             content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
           };
@@ -274,7 +274,7 @@ export function createLegalPersonaServer(): Server {
 
         case 'legal_analyze': {
           const input = LegalAnalyzeInputSchema.parse(args);
-          const result = legalAnalyze(input);
+          const result = await legalAnalyze(input);
           return {
             content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
           };
