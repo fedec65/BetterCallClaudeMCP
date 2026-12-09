@@ -48,7 +48,7 @@ WORKDIR /app
 # The TAS jurisprudence rewrite no longer needs a browser; chromium is
 # gone from this image.
 COPY mcp-servers-http/package.json ./
-RUN npm install --omit=dev --no-package-lock
+RUN npm install --omit=dev --no-package-lock --legacy-peer-deps
 
 COPY --from=build /repo/mcp-servers-http/dist/ ./dist/
 
