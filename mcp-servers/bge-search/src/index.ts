@@ -364,7 +364,7 @@ function validateCitation(citation: string): {
   error?: string;
 } {
   try {
-    // Parse BGE citation format: "BGE 145 III 229" or "145 III 229" or "ATF 145 III 229"
+    // Parse BGE citation format: "BGE 145 III 225" or "145 III 225" or "ATF 145 III 225"
     const match = citation.match(
       /(?:BGE|ATF|DTF)?\s*(\d{2,3})\s+(I{1,3}|IV|V)\s+(\d+)/i
     );
@@ -372,7 +372,7 @@ function validateCitation(citation: string): {
     if (!match) {
       return {
         valid: false,
-        error: "Invalid BGE citation format. Expected: 'BGE {volume} {chamber} {page}' (e.g., 'BGE 145 III 229')",
+        error: "Invalid BGE citation format. Expected: 'BGE {volume} {chamber} {page}' (e.g., 'BGE 145 III 225')",
       };
     }
 

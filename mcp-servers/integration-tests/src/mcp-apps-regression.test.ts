@@ -51,7 +51,7 @@ describe('MCP Apps backward compatibility — bge-search', () => {
     const mockResult: ToolResult = {
       content: [{ type: 'text', text: JSON.stringify({
         found: true,
-        decision: { decisionId: 'test-2', title: 'BGE 145 III 229', decisionDate: '2019-03-15' },
+        decision: { decisionId: 'test-2', title: 'BGE 145 III 225', decisionDate: '2019-03-15' },
         fromCache: false,
         source: 'api',
       }, null, 2) }],

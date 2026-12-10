@@ -48,7 +48,7 @@ export function createBgeSearchServer(): Server {
     if (!match) {
       return {
         valid: false,
-        error: "Invalid BGE citation format. Expected: 'BGE {volume} {chamber} {page}' (e.g., 'BGE 145 III 229')",
+        error: "Invalid BGE citation format. Expected: 'BGE {volume} {chamber} {page}' (e.g., 'BGE 145 III 225')",
       };
     }
     return {

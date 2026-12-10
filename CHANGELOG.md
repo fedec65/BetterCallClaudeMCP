@@ -2,6 +2,10 @@
 
 ## [Unreleased] — tas-jurisprudence JSON API rewrite
 
+### Fixed
+
+- **`bge-search` exact citation lookup**: `searchBGE` now searches the official `CH_BGE` corpus by the `reference` field and returns only decisions whose normalized `bgeReference` matches the requested citation. Previously `get_bge_decision` could return a newer, unrelated decision that merely cited the requested BGE in its full text.
+
 ### Changed
 
 - **`tas-jurisprudence`**: replaced the Jina Reader + Playwright/Chromium scrape

@@ -305,6 +305,7 @@ interface EntscheidSucheResponse {
  */
 export interface EntscheidSucheSearchFilters {
   query: string;
+  fields?: string[];
   courts?: string[];          // Spider names (e.g., ['CH_BGer', 'ZH_OGer'])
   cantons?: string[];         // Canton codes (e.g., ['ZH', 'BE']) or hierarchy ids
   language?: 'de' | 'fr' | 'it';
@@ -459,23 +460,24 @@ export class EntscheidSucheClient extends BaseAPIClient {
     total: number;
     nextCursor?: unknown[];
   }> {
-    // Parse BGE citation: "BGE 145 III 229" → search with structured query
-    const bgeMatch = citation.match(/(?:BGE|ATF|DTF)\s*(\d+)\s+(I{1,3}|IV|V)\s+(\d+)/i);
-
-    let query: string;
-    if (bgeMatch) {
-      // Structured citation search
-      query = `"${bgeMatch[1]} ${bgeMatch[2]} ${bgeMatch[3]}"`;
-    } else {
-      // Fallback: use the citation as-is
-      query = `"${citation.replace(/"/g, '\\"')}"`;
+    const bgeMatch = citation.match(/(?:BGE|ATF|DTF)?\s*(\d+)\s+(I{1,3}|IV|V)\s+(\d+)/i);
+    if (!bgeMatch) {
+      return this.searchDecisions({
+        query: `"${citation.replace(/"/g, '\\"')}"`,
+        courts: ['CH_BGer', 'CH_BGE'],
+        size: 10,
+      });
     }
 
-    return this.searchDecisions({
-      query,
-      courts: ['CH_BGer', 'CH_BGE'],
+    const normalized = `BGE ${bgeMatch[1]} ${bgeMatch[2].toUpperCase()} ${bgeMatch[3]}`;
+    const result = await this.searchDecisions({
+      query: `"${normalized}"`,
+      fields: ['reference'],
+      courts: ['CH_BGE'],
       size: 10,
     });
+    const decisions = result.decisions.filter(decision => decision.bgeReference === normalized);
+    return { decisions, total: decisions.length };
   }
 
   /**
@@ -585,6 +587,7 @@ export class EntscheidSucheClient extends BaseAPIClient {
         simple_query_string: {
           query: filters.query,
           default_operator: 'and',
+          ...(filters.fields ? { fields: filters.fields } : {}),
         },
       });
     }

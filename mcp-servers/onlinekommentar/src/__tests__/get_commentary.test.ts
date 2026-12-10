@@ -41,7 +41,7 @@ describe('get_commentary', () => {
             content: 'Die vier Voraussetzungen der Vertragshaftung...',
           },
         ],
-        citations: ['BGE 145 III 229', 'BGE 140 III 115', 'ATF 138 III 276'],
+        citations: ['BGE 145 III 225', 'BGE 140 III 115', 'ATF 138 III 276'],
         related_commentaries: ['uuid-98', 'uuid-99', 'uuid-100'],
       };
 
@@ -127,7 +127,7 @@ describe('get_commentary', () => {
         content: 'Content with citations...',
         sections: [],
         citations: [
-          'BGE 145 III 229',
+          'BGE 145 III 225',
           'BGE 140 III 115',
           'BGE 135 II 172',
         ],
@@ -138,7 +138,7 @@ describe('get_commentary', () => {
 
       const result = await client.getCommentary('uuid-cit');
 
-      expect(result.citations).toContain('BGE 145 III 229');
+      expect(result.citations).toContain('BGE 145 III 225');
       expect(result.citations.length).toBeGreaterThanOrEqual(3);
     });
 
@@ -181,7 +181,7 @@ describe('get_commentary', () => {
         url: 'https://onlinekommentar.ch/fr/commentaires/co97',
         content: 'Contenu du commentaire...',
         sections: [],
-        citations: ['ATF 145 III 229'],
+        citations: ['ATF 145 III 225'],
         related_commentaries: [],
       };
 
@@ -208,7 +208,7 @@ describe('get_commentary', () => {
         url: 'https://onlinekommentar.ch/it/commentari/co97',
         content: 'Contenuto del commento...',
         sections: [],
-        citations: ['DTF 145 III 229'],
+        citations: ['DTF 145 III 225'],
         related_commentaries: [],
       };
 

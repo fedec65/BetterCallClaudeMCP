@@ -168,6 +168,67 @@ describe('EntscheidSucheClient', () => {
     });
   });
 
+  describe('searchBGE', () => {
+    it('should return only the decision whose BGE reference matches exactly', async () => {
+      let capturedBody: any;
+      nock('https://entscheidsuche.test')
+        .post('/_search.php', (body) => {
+          capturedBody = body;
+          return true;
+        })
+        .reply(200, {
+          hits: {
+            total: { value: 3, relation: 'eq' },
+            max_score: 2,
+            hits: [
+              {
+                _id: 'CH_BGer_007_7B-685-2026_2026-08-03',
+                _score: 2,
+                _source: {
+                  date: '2026-08-03',
+                  hierarchy: ['CH', 'CH_BGer', 'CH_BGer_007'],
+                  title: { de: 'Bundesgericht II. Strafrechtliche Abteilung 03.08.2026 7B_685/2026' },
+                  attachment: { language: 'de' },
+                },
+              },
+              {
+                _id: 'CH_BGE_005_BGE-145-III-225_2019',
+                _score: 1,
+                _source: {
+                  date: '2019-01-01',
+                  hierarchy: ['CH', 'CH_BGE', 'CH_BGE_005'],
+                  title: { de: 'Bundesgericht (BGE) Teil III 2019 BGE 145 III 225' },
+                  reference: ['BGE 145 III 225'],
+                  attachment: { language: 'de' },
+                },
+              },
+              {
+                _id: 'CH_BGE_005_BGE-145-III-241_2019',
+                _score: 1,
+                _source: {
+                  date: '2019-01-01',
+                  hierarchy: ['CH', 'CH_BGE', 'CH_BGE_005'],
+                  title: { de: 'Bundesgericht (BGE) Teil III 2019 BGE 145 III 241' },
+                  reference: ['BGE 145 III 241'],
+                  attachment: { language: 'de' },
+                },
+              },
+            ],
+          },
+        });
+
+      const result = await client.searchBGE('BGE 145 III 225');
+
+      expect(result.total).toBe(1);
+      expect(result.decisions.map(decision => decision.decisionId)).toEqual([
+        'CH_BGE_005_BGE-145-III-225_2019',
+      ]);
+      expect(capturedBody.query.bool.must[0].simple_query_string.query).toBe('"BGE 145 III 225"');
+      expect(capturedBody.query.bool.must[0].simple_query_string.fields).toEqual(['reference']);
+      expect(capturedBody.query.bool.must).toContainEqual({ terms: { hierarchy: ['CH_BGE'] } });
+    });
+  });
+
   describe('listHierarchy', () => {
     it('should return hierarchy buckets', async () => {
       const mockResponse = {
