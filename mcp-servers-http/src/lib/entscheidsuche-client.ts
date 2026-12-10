@@ -15,6 +15,7 @@ const MIN_REQUEST_INTERVAL = 200; // 5 req/sec max
 
 export interface SearchFilters {
   query: string;
+  fields?: string[];
   courts?: string[];
   cantons?: string[];
   language?: 'de' | 'fr' | 'it';
@@ -127,12 +128,16 @@ export class EntscheidSucheClient {
     if (!match) {
       return { decisions: [], total: 0 };
     }
-    const quotedCitation = `"${match[1]} ${match[2].toUpperCase()} ${match[3]}"`;
-    return this.searchDecisions({
-      query: quotedCitation,
-      courts: ['CH_BGer', 'CH_BGE'],
+
+    const normalized = `BGE ${match[1]} ${match[2].toUpperCase()} ${match[3]}`;
+    const result = await this.searchDecisions({
+      query: `"${normalized}"`,
+      fields: ['reference'],
+      courts: ['CH_BGE'],
       size: 10,
     });
+    const decisions = result.decisions.filter(decision => decision.bgeReference === normalized);
+    return { decisions, total: decisions.length };
   }
 
   /**
@@ -287,6 +292,7 @@ export class EntscheidSucheClient {
         simple_query_string: {
           query: filters.query,
           default_operator: 'and',
+          ...(filters.fields ? { fields: filters.fields } : {}),
         },
       });
     }
